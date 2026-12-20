@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para ti</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #4b5563;
+      padding: 16px;
+      transition: background 0.4s ease;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.25);
+      text-align: center;
+    }
+    .frase {
+      min-height: 48px;
+      font-size: 0.96rem;
+      line-height: 1.35;
+      margin-bottom: 10px;
+      color: #111827;
+      font-weight: 500;
+    }
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+      background: #9ca3af;
+    }
+    .panel {
+      margin-top: 14px;
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .pct {
+      font-weight: 700;
+      color: #9d174d;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 28px;
+      accent-color: #db2777;
+      cursor: pointer;
+    }
+    .btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      justify-content: center;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #fbcfe8;
+      color: #831843;
+    }
+    button.primary {
+      background: #db2777;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p class="frase" id="frase">Día gris... pensando en cuándo nos veremos.</p>
+
+    <svg id="escena" viewBox="0 0 360 270">
+      <rect id="cielo" x="0" y="0" width="360" height="270" fill="#9ca3af" />
+
+      <!-- Nube de pensamiento (controlada por display/visibility) -->
+      <g id="nube" style="display: none;">
+        <circle cx="248" cy="76" r="42" fill="#fff1f2" stroke="#f472b6" stroke-width="2.5"/>
+        <circle cx="282" cy="82" r="30" fill="#fff1f2" stroke="#f472b6" stroke-width="2.5"/>
+        <circle cx="216" cy="86" r="27" fill="#fff1f2" stroke="#f472b6" stroke-width="2.5"/>
+        <circle cx="190" cy="118" r="9" fill="#fff1f2" stroke="#f472b6" stroke-width="2"/>
+        <circle cx="176" cy="133" r="5.5" fill="#fff1f2" stroke="#f472b6" stroke-width="2"/>
+
+        <!-- Chica: piel blanca, pelo negro liso sin fleco -->
+        <path d="M227 84 C227 57, 271 57, 271 84 L276 116 L222 116 Z" fill="#111827"/>
+        <ellipse cx="249" cy="88" rx="16" ry="20" fill="#fff5f5"/>
+        <circle cx="243" cy="87" r="2.2" fill="#111827"/>
+        <circle cx="255" cy="87" r="2.2" fill="#111827"/>
+        <path d="M244 96 Q249 101 254 96" stroke="#e11d48" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      </g>
+
+      <!-- Chico moreno muy rizado con cadena dorada -->
+      <g transform="translate(112, 162)">
+        <path d="M-46 98 Q0 62 46 98 L52 112 L-52 112 Z" fill="#334155"/>
+        <path d="M-20 74 Q0 98 20 74" stroke="#eab308" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <rect x="-12" y="54" width="24" height="22" rx="8" fill="#6b442a"/>
+        <ellipse cx="0" cy="34" rx="28" ry="31" fill="#7c4d2b"/>
+
+        <g fill="#18181b">
+          <circle cx="-27" cy="24" r="14"/><circle cx="-22" cy="8" r="15"/><circle cx="-8" cy="-2" r="16"/>
+          <circle cx="10" cy="-2" r="16"/><circle cx="24" cy="10" r="15"/><circle cx="28" cy="26" r="13"/>
+          <circle cx="-14" cy="10" r="12"/><circle cx="4" cy="8" r="12"/><circle cx="18" cy="14" r="11"/>
+        </g>
+
+        <circle cx="-10" cy="36" r="3" fill="#111827"/>
+        <circle cx="10" cy="36" r="3" fill="#111827"/>
+
+        <!-- Boca -->
+        <path id="boca" d="M-9 51 Q0 43 9 51" stroke="#111827" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+
+        <!-- Corazón cuando sube -->
+        <text id="corazon" x="28" y="2" font-size="22" style="display: none;">💖</text>
+      </g>
+    </svg>
+
+    <div class="panel">
+      <div class="pct">Pensando en ella: <span id="pct">0</span>%</div>
+      <input id="barra" type="range" min="0" max="100" value="0" />
+      <div class="btns">
+        <button type="button" id="btn0">0% Triste</button>
+        <button type="button" id="btn50">50% Pensando</button>
+        <button type="button" class="primary" id="btn100">100% Enamorado</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const barra = document.getElementById("barra");
+      const pct = document.getElementById("pct");
+      const nube = document.getElementById("nube");
+      const corazon = document.getElementById("corazon");
+      const boca = document.getElementById("boca");
+      const cielo = document.getElementById("cielo");
+      const frase = document.getElementById("frase");
+
+      function aplicar(valor) {
+        const v = Math.max(0, Math.min(100, Number(valor) || 0));
+        barra.value = v;
+        pct.textContent = v;
+
+        // Mostrar nube progresivamente desde el 25%
+        if (v >= 25) {
+          nube.style.display = "inline";
+          nube.setAttribute("opacity", Math.min(1, (v - 20) / 55).toFixed(2));
+        } else {
+          nube.style.display = "none";
+        }
+
+        // Corazón desde el 75%
+        corazon.style.display = v >= 75 ? "inline" : "none";
+
+        // Boca: de triste (-8) a sonrisa (+12)
+        const curva = -8 + (v / 100) * 20;
+        const y = 51 - (v / 100) * 4;
+        boca.setAttribute("d", `M-9 ${y} Q0 ${y + curva} 9 ${y}`);
+
+        // Color del cielo: gris -> rosa pastel
+        const r = Math.round(156 + (v / 100) * 95);
+        const g = Math.round(163 + (v / 100) * 44);
+        const b = Math.round(175 + (v / 100) * 53);
+        const color = `rgb(${r},${g},${b})`;
+        cielo.setAttribute("fill", color);
+        document.body.style.background = color;
+
+        if (v < 25) {
+          frase.textContent = "Día gris... pensando en cuándo nos veremos.";
+        } else if (v < 60) {
+          frase.textContent = "Empiezo a imaginar tu pelo negro y tu sonrisa.";
+        } else if (v < 90) {
+          frase.textContent = "Ya casi te siento cerquita, aunque falten kilómetros.";
+        } else {
+          frase.textContent = "Te guardo un cafuné infinito para cuando nos abracemos.";
+        }
+      }
+
+      barra.addEventListener("input", (e) => aplicar(e.target.value));
+      barra.addEventListener("change", (e) => aplicar(e.target.value));
+      document.getElementById("btn0").addEventListener("click", () => aplicar(0));
+      document.getElementById("btn50").addEventListener("click", () => aplicar(50));
+      document.getElementById("btn100").addEventListener("click", () => aplicar(100));
+
+      aplicar(0);
+    })();
+  </script>
+</body>
+</html>
+
+      
